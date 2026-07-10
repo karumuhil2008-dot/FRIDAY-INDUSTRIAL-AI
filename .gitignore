@@ -1,0 +1,17 @@
+# API Keys
+.env
+backend/.env
+
+# Firebase
+firebase_key.json
+backend/firebase_key.json
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Virtual Environment
+venv/
+
+# VS Code
+.vscode/

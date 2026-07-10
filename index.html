@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRIDAY Industrial AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #070a0f;
+    --bg-panel: #0e1420;
+    --bg-panel-2: #121a28;
+    --line: rgba(148, 174, 209, 0.12);
+    --line-bright: rgba(148, 174, 209, 0.24);
+    --ink: #dbe4f0;
+    --ink-dim: #7f8fa6;
+    --ink-faint: #4d5a70;
+    --cyan: #29e0ff;
+    --cyan-dim: rgba(41, 224, 255, 0.14);
+    --amber: #ff9d2e;
+    --amber-dim: rgba(255, 157, 46, 0.14);
+    --green: #3ddc84;
+    --green-dim: rgba(61, 220, 132, 0.14);
+    --red: #ff5468;
+    --red-dim: rgba(255, 84, 104, 0.14);
+    --radius: 14px;
+    --font-display: 'Chakra Petch', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--ink);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(41, 224, 255, 0.05), transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(255, 157, 46, 0.04), transparent 40%);
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* ---------- scaffolding ---------- */
+  .app {
+    display: grid;
+    grid-template-columns: 1fr;
+    max-width: 1680px;
+    margin: 0 auto;
+  }
+
+  .glass {
+    background: linear-gradient(160deg, rgba(20, 28, 42, 0.7), rgba(14, 20, 32, 0.55));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.02) inset, 0 12px 30px -16px rgba(0,0,0,0.6);
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 0 0 14px 2px;
+  }
+  .section-label .tick {
+    width: 6px; height: 6px;
+    background: var(--cyan);
+    border-radius: 1px;
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .section-label .count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    color: var(--ink-faint);
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  /* ---------- top nav ---------- */
+  .topnav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(8, 11, 17, 0.85);
+    backdrop-filter: blur(16px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(41,224,255,0.18), rgba(41,224,255,0.02));
+    border: 1px solid rgba(41,224,255,0.35);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .brand-mark::before, .brand-mark::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+  }
+  .brand-mark .pulse-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan);
+    animation: dotpulse 1.8s ease-in-out infinite;
+  }
+  @keyframes dotpulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+  .brand-text .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .brand-text .title span { color: var(--cyan); }
+  .brand-text .sub {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-pulse-line {
+    flex: 1;
+    height: 22px;
+    display: none;
+    align-items: center;
+    margin: 0 10px;
+  }
+  .nav-pulse-line svg { width: 100%; height: 100%; }
+  @media (min-width: 980px) { .nav-pulse-line { display: flex; } }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-left: auto;
+  }
+
+  .sys-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 14px;
+    border-radius: 100px;
+    background: var(--green-dim);
+    border: 1px solid rgba(61,220,132,0.3);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--green);
+    letter-spacing: 0.03em;
+  }
+  .sys-status .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: dotpulse 1.8s ease-in-out infinite;
+  }
+
+  .clock {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-dim);
+    text-align: right;
+    line-height: 1.2;
+  }
+  .clock .date { font-size: 10px; color: var(--ink-faint); display: block; }
+
+  .icon-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.02);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--ink-dim);
+    position: relative;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .icon-btn:hover { border-color: var(--line-bright); color: var(--ink); background: rgba(255,255,255,0.04); }
+  .icon-btn .badge {
+    position: absolute;
+    top: -4px; right: -4px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--amber);
+    color: #1a1206;
+    font-size: 9.5px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--bg-deep);
+  }
+
+  /* ---------- layout grid ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 22px 28px 40px;
+  }
+  @media (min-width: 1180px) {
+    .layout { grid-template-columns: 2.1fr 1fr; align-items: start; }
+  }
+  .col-main { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+  .col-side { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+
+  /* ---------- KPI overview ---------- */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+  }
+  .kpi-card {
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card .kpi-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .kpi-card .kpi-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .kpi-card .kpi-value {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 700;
+    margin-top: 6px;
+    line-height: 1;
+  }
+  .kpi-card.total .kpi-value { color: var(--ink); }
+  .kpi-card.active .kpi-value { color: var(--green); }
+  .kpi-card.warning .kpi-value { color: var(--amber); }
+  .kpi-card.offline .kpi-value { color: var(--red); }
+  .kpi-card .kpi-glow {
+    position: absolute;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    top: -30px; right: -30px;
+    filter: blur(20px);
+    opacity: 0.5;
+  }
+  .kpi-card.total .kpi-glow { background: var(--ink-faint); }
+  .kpi-card.active .kpi-glow { background: var(--green); }
+  .kpi-card.warning .kpi-glow { background: var(--amber); }
+  .kpi-card.offline .kpi-glow { background: var(--red); }
+
+  /* ---------- machine cards ---------- */
+  .machine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+  }
+  .machine-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .machine-card:hover { transform: translateY(-3px); border-color: var(--line-bright); }
+
+  .machine-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .machine-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15.5px;
+    color: var(--ink);
+  }
+  .machine-id {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-pill.running { background: var(--green-dim); color: var(--green); border: 1px solid rgba(61,220,132,0.3); }
+  .status-pill.running .dot { background: var(--green); box-shadow: 0 0 6px var(--green); animation: dotpulse 1.8s ease-in-out infinite; }
+  .status-pill.warning { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,157,46,0.3); }
+  .status-pill.warning .dot { background: var(--amber); box-shadow: 0 0 6px var(--amber); animation: dotpulse 1.2s ease-in-out infinite; }
+  .status-pill.offline { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,84,104,0.3); }
+  .status-pill.offline .dot { background: var(--red); }
+
+  .machine-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metric-box {
+    background: rgba(0,0,0,0.18);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .metric-box .m-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .metric-box .m-value {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 3px;
+  }
+
+  .health-row { display: flex; flex-direction: column; gap: 6px; }
+  .health-label-row {
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+  }
+  .health-label-row b { color: var(--ink); font-weight: 600; }
+  .bar-track {
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1s ease;
+  }
+  .bar-fill.good { background: linear-gradient(90deg, var(--green), #6ef7b0); }
+  .bar-fill.mid { background: linear-gradient(90deg, var(--amber), #ffc46e); }
+  .bar-fill.bad { background: linear-gradient(90deg, var(--red), #ff8b98); }
+
+  /* ---------- sensor cards ---------- */
+  .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+  }
+  .sensor-card {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sensor-head {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .sensor-name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .sensor-name .ic { color: var(--cyan); display: flex; }
+  .sensor-value-row {
+    display: flex; align-items: baseline; gap: 5px;
+  }
+  .sensor-value {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .sensor-unit {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .sensor-status-row {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sensor-status-row .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .sensor-status-row span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .ok-color { color: var(--green); } .ok-dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .warn-color { color: var(--amber); } .warn-dot { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .crit-color { color: var(--red); } .crit-dot { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+  .sensor-card canvas { width: 100%; height: 40px; display: block; }
+
+  /* ---------- alerts ---------- */
+  .alerts-panel { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+  .alert-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.16);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--ink-faint);
+    align-items: flex-start;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .alert-item:hover { background: rgba(0,0,0,0.26); }
+  .alert-item.crit { border-left-color: var(--red); }
+  .alert-item.warn { border-left-color: var(--amber); }
+  .alert-item.info { border-left-color: var(--cyan); }
+
+  .alert-icon {
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .alert-item.crit .alert-icon { background: var(--red-dim); color: var(--red); }
+  .alert-item.warn .alert-icon { background: var(--amber-dim); color: var(--amber); }
+  .alert-item.info .alert-icon { background: var(--cyan-dim); color: var(--cyan); }
+
+  .alert-body { flex: 1; min-width: 0; }
+  .alert-title-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  }
+  .alert-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .alert-sev {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .alert-item.crit .alert-sev { background: rgba(255,84,104,0.18); color: var(--red); }
+  .alert-item.warn .alert-sev { background: rgba(255,157,46,0.18); color: var(--amber); }
+  .alert-item.info .alert-sev { background: rgba(41,224,255,0.18); color: var(--cyan); }
+
+  .alert-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 3px;
+  }
+
+  /* ---------- maintenance ---------- */
+  .maint-panel { display: flex; flex-direction: column; gap: 16px; padding: 18px; }
+  .maint-item { display: flex; flex-direction: column; gap: 8px; }
+  .maint-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .maint-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .maint-due { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); }
+  .maint-bar-track {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+  }
+  .maint-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--cyan), #6fe8ff);
+    transition: width 1.2s ease;
+  }
+  .maint-pct {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-dim);
+    text-align: right;
+  }
+
+  /* ---------- AI assistant panel ---------- */
+  .ai-panel {
+    display: flex;
+    flex-direction: column;
+    height: 560px;
+    overflow: hidden;
+  }
+  .ai-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ai-head .av {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(41,224,255,0.25), rgba(41,224,255,0.04));
+    border: 1px solid rgba(41,224,255,0.4);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--cyan);
+    flex-shrink: 0;
+  }
+  .ai-head .ai-title { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--ink); }
+  .ai-head .ai-sub {
+    font-family: var(--font-mono); font-size: 10px; color: var(--green);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .ai-head .ai-sub .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 5px var(--green); }
+
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .chat-area::-webkit-scrollbar { width: 6px; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--line-bright); border-radius: 10px; }
+
+  .msg { display: flex; gap: 10px; max-width: 88%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg .bubble {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .msg.ai .bubble {
+    background: rgba(41, 224, 255, 0.07);
+    border: 1px solid rgba(41,224,255,0.18);
+    border-top-left-radius: 4px;
+    color: var(--ink);
+  }
+  .msg.user .bubble {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line);
+    border-top-right-radius: 4px;
+    color: var(--ink);
+  }
+  .msg-avatar {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  .msg.ai .msg-avatar { background: rgba(41,224,255,0.16); color: var(--cyan); }
+  .msg.user .msg-avatar { background: rgba(255,255,255,0.08); color: var(--ink-dim); }
+
+  .typing-dots { display: flex; gap: 4px; padding: 6px 4px; }
+  .typing-dots span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--cyan);
+    opacity: 0.5;
+    animation: typingBounce 1.2s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes typingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+  .chat-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--line);
+    background: rgba(0,0,0,0.15);
+  }
+  .chat-input-row input {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .chat-input-row input:focus { border-color: var(--cyan); }
+  .chat-input-row input::placeholder { color: var(--ink-faint); }
+
+  .round-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.03);
+    color: var(--ink-dim);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .round-btn:hover { border-color: var(--line-bright); color: var(--ink); }
+  .round-btn.mic.listening { background: var(--amber-dim); border-color: rgba(255,157,46,0.4); color: var(--amber); }
+  .round-btn.send {
+    background: linear-gradient(135deg, rgba(41,224,255,0.22), rgba(41,224,255,0.08));
+    border-color: rgba(41,224,255,0.4);
+    color: var(--cyan);
+  }
+  .round-btn.send:hover { background: rgba(41,224,255,0.3); }
+
+  /* FIX: disabled-state styling for the mic button when SpeechRecognition isn't supported at all */
+  .round-btn:disabled { cursor: not-allowed; }
+
+  /* ---------- footer note ---------- */
+  .footer-note {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    padding: 6px 0 26px;
+  }
+
+  /* utility */
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ TOP NAV ============ -->
+  <header class="topnav">
+    <div class="brand">
+      <div class="brand-mark"><div class="pulse-dot"></div></div>
+      <div class="brand-text">
+        <div class="title">FRIDAY <span>Industrial AI</span></div>
+        <div class="sub">Control Room · Plant Floor 02</div>
+      </div>
+    </div>
+
+    <div class="nav-pulse-line">
+      <svg viewBox="0 0 400 22" preserveAspectRatio="none">
+        <polyline id="ekgLine" points="0,11 380,11" fill="none" stroke="#29e0ff" stroke-width="1.4" opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="nav-right">
+      <div class="sys-status"><div class="dot"></div>SYSTEM NOMINAL</div>
+      <div class="clock">
+        <span id="clockTime">--:--:--</span>
+        <span class="date" id="clockDate">-- --- ----</span>
+      </div>
+      <div class="icon-btn" title="Notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="badge">3</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MAIN LAYOUT ============ -->
+  <div class="layout">
+
+    <!-- ===== MAIN COLUMN ===== -->
+    <div class="col-main">
+
+      <!-- Overview KPIs -->
+      <section>
+        <div class="section-label"><span class="tick"></span>Industrial Overview</div>
+        <div class="kpi-grid">
+          <div class="glass kpi-card total">
+            <div class="kpi-glow"></div>
+            <div class="kpi-top"><span class="kpi-label">Total Machines</span></div>
+            <div class="kpi-value">4</div>
+          </div>
+          <div class="glass kpi-card active">
+            <div class="kpi-glow"></div>
+            <div class="kpi-top"><span class="kpi-label">Active</span></div>
+            <div class="kpi-value">2</div>
+          </div>
+          <div class="glass kpi-card warning">
+            <div class="kpi-glow"></div>
+            <div class="kpi-top"><span class="kpi-label">Warning</span></div>
+            <div class="kpi-value">1</div>
+          </div>
+          <div class="glass kpi-card offline">
+            <div class="kpi-glow"></div>
+            <div class="kpi-top"><span class="kpi-label">Offline</span></div>
+            <div class="kpi-value">1</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Machine Status -->
+      <section>
+        <div class="section-label"><span class="tick"></span>Machine Status<span class="count">4 UNITS</span></div>
+        <div class="machine-grid" id="machineGrid"></div>
+      </section>
+
+      <!-- Sensor Monitoring -->
+      <section>
+        <div class="section-label"><span class="tick"></span>Sensor Monitoring<span class="count">LIVE FEED · DEMO</span></div>
+        <div class="sensor-grid" id="sensorGrid"></div>
+      </section>
+
+      <!-- Maintenance -->
+      <section>
+        <div class="section-label"><span class="tick"></span>Upcoming Maintenance</div>
+        <div class="glass maint-panel" id="maintPanel"></div>
+      </section>
+
+    </div>
+
+    <!-- ===== SIDE COLUMN ===== -->
+    <div class="col-side">
+
+      <!-- AI Assistant -->
+      <section>
+        <div class="section-label"><span class="tick"></span>AI Assistant</div>
+        <div class="glass ai-panel">
+          <div class="ai-head">
+            <div class="av">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.9 2.9M16.9 16.9l2.9 2.9M1 12h4M19 12h4M4.2 19.8l2.9-2.9M16.9 7.1l2.9-2.9"/></svg>
+            </div>
+            <div>
+              <div class="ai-title">FRIDAY Industrial AI</div>
+              <div class="ai-sub"><span class="dot"></span>Online · Awaiting voice link</div>
+            </div>
+          </div>
+          <div class="chat-area" id="chatArea">
+            <div class="msg user">
+              <div class="msg-avatar">YOU</div>
+              <div class="bubble">What is a PLC?</div>
+            </div>
+            <div class="msg ai">
+              <div class="msg-avatar">AI</div>
+              <div class="bubble">A PLC (Programmable Logic Controller) is an industrial computer used to automate machinery and processes.</div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <button class="round-btn mic" id="micBtn" type="button" title="Voice input (coming soon)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4M8 23h8"/></svg>
+            </button>
+            <input type="text" id="chatInput" placeholder="Ask FRIDAY about the plant…" autocomplete="off">
+            <button class="round-btn send" id="sendBtn" type="button" title="Send">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Alerts -->
+      <section>
+        <div class="section-label"><span class="tick"></span>Active Alerts<span class="count">3 OPEN</span></div>
+        <div class="glass alerts-panel" id="alertsPanel"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="footer-note">FRIDAY INDUSTRIAL AI &mdash; DEMO INTERFACE &mdash; NO LIVE TELEMETRY CONNECTED</div>
+</div>
+
+<script>
+/* ===================== DEMO DATA ===================== */
+const machines = [
+  { name: "Conveyor Unit A", id: "MCH-01", status: "running", temp: 58, health: 92 },
+  { name: "Hydraulic Press B", id: "MCH-02", status: "running", temp: 64, health: 87 },
+  { name: "Stamping Robot C", id: "MCH-03", status: "warning", temp: 81, health: 54 },
+  { name: "Cooling Pump D", id: "MCH-04", status: "offline", temp: 22, health: 0 },
+];
+
+const sensors = [
+  { name: "Temperature", unit: "°C", value: 72.4, status: "warn", icon: "thermo", base: 72, vol: 6 },
+  { name: "Humidity", unit: "%", value: 48.1, status: "ok", icon: "drop", base: 48, vol: 4 },
+  { name: "Voltage", unit: "V", value: 228.6, status: "ok", icon: "bolt", base: 228, vol: 3 },
+  { name: "Current", unit: "A", value: 14.8, status: "ok", icon: "wave", base: 15, vol: 1.5 },
+  { name: "Vibration", unit: "mm/s", value: 6.9, status: "crit", icon: "pulse", base: 6, vol: 2 },
+  { name: "Gas Level", unit: "ppm", value: 12.3, status: "ok", icon: "cloud", base: 12, vol: 2 },
+];
+
+const alerts = [
+  { sev: "crit", title: "High Temperature Detected", meta: "Stamping Robot C · MCH-03", time: "2 min ago" },
+  { sev: "warn", title: "Excessive Vibration", meta: "Cooling Pump D · MCH-04", time: "11 min ago" },
+  { sev: "info", title: "Voltage Fluctuation", meta: "Main Bus Line · PDU-02", time: "27 min ago" },
+];
+
+const maintenance = [
+  { name: "Conveyor Inspection", due: "Due in 2 days", pct: 78 },
+  { name: "Pump Lubrication", due: "Due in 5 days", pct: 45 },
+  { name: "Motor Health Check", due: "Due in 9 days", pct: 22 },
+];
+
+const icons = {
+  thermo: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>',
+  drop: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69s-5 6.13-5 10.31a5 5 0 0 0 10 0c0-4.18-5-10.31-5-10.31z"/></svg>',
+  bolt: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  wave: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h3l2-7 4 14 3-9 2 5h6"/></svg>',
+  pulse: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+  cloud: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6-1.5A4 4 0 0 0 6 16.5"/></svg>',
+};
+
+const alertIcons = {
+  crit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  warn: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+};
+
+/* ===================== RENDER: MACHINES ===================== */
+function healthClass(h) { return h >= 75 ? "good" : h >= 40 ? "mid" : "bad"; }
+
+function renderMachines() {
+  const grid = document.getElementById("machineGrid");
+  grid.innerHTML = machines.map(m => `
+    <div class="glass machine-card">
+      <div class="machine-head">
+        <div>
+          <div class="machine-name">${m.name}</div>
+          <div class="machine-id">${m.id}</div>
+        </div>
+        <div class="status-pill ${m.status}"><span class="dot"></span>${m.status}</div>
+      </div>
+      <div class="machine-metrics">
+        <div class="metric-box">
+          <div class="m-label">Temperature</div>
+          <div class="m-value">${m.status === 'offline' ? '—' : m.temp + '°C'}</div>
+        </div>
+        <div class="metric-box">
+          <div class="m-label">Health</div>
+          <div class="m-value">${m.status === 'offline' ? '—' : m.health + '%'}</div>
+        </div>
+      </div>
+      <div class="health-row">
+        <div class="health-label-row"><span>System Health</span><b>${m.health}%</b></div>
+        <div class="bar-track"><div class="bar-fill ${healthClass(m.health)}" style="width:${m.health}%"></div></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* ===================== RENDER: SENSORS + SPARKLINES ===================== */
+function renderSensors() {
+  const grid = document.getElementById("sensorGrid");
+  grid.innerHTML = sensors.map((s, i) => `
+    <div class="glass sensor-card">
+      <div class="sensor-head">
+        <div class="sensor-name"><span class="ic">${icons[s.icon]}</span>${s.name}</div>
+      </div>
+      <div class="sensor-value-row">
+        <div class="sensor-value" id="sensor-val-${i}">${s.value.toFixed(1)}</div>
+        <div class="sensor-unit">${s.unit}</div>
+      </div>
+      <div class="sensor-status-row ${s.status === 'ok' ? 'ok-color' : s.status === 'warn' ? 'warn-color' : 'crit-color'}">
+        <span class="dot ${s.status === 'ok' ? 'ok-dot' : s.status === 'warn' ? 'warn-dot' : 'crit-dot'}"></span>
+        <span>${s.status === 'ok' ? 'Normal' : s.status === 'warn' ? 'Elevated' : 'Critical'}</span>
+      </div>
+      <canvas id="spark-${i}" width="200" height="40"></canvas>
+    </div>
+  `).join("");
+
+  sensors.forEach((s, i) => initSparkline(i, s));
+}
+
+function initSparkline(i, sensor) {
+  const canvas = document.getElementById(`spark-${i}`);
+  const ctx = canvas.getContext("2d");
+  const points = Array.from({ length: 24 }, () => sensor.base + (Math.random() - 0.5) * sensor.vol * 2);
+
+  const color = sensor.status === 'ok' ? '#3ddc84' : sensor.status === 'warn' ? '#ff9d2e' : '#ff5468';
+
+  function draw() {
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const min = Math.min(...points), max = Math.max(...points);
+    const range = (max - min) || 1;
+
+    ctx.beginPath();
+    points.forEach((p, idx) => {
+      const x = (idx / (points.length - 1)) * w;
+      const y = h - ((p - min) / range) * (h - 6) - 3;
+      idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    // fill gradient under line
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, color + "33");
+    grad.addColorStop(1, color + "00");
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  draw();
+
+  // live drift
+  setInterval(() => {
+    points.shift();
+    const next = sensor.base + (Math.random() - 0.5) * sensor.vol * 2;
+    points.push(next);
+    draw();
+    const valEl = document.getElementById(`sensor-val-${i}`);
+    if (valEl) valEl.textContent = next.toFixed(1);
+  }, 2200 + i * 150);
+}
+
+/* ===================== RENDER: ALERTS ===================== */
+function renderAlerts() {
+  const panel = document.getElementById("alertsPanel");
+  panel.innerHTML = alerts.map(a => `
+    <div class="alert-item ${a.sev}">
+      <div class="alert-icon">${alertIcons[a.sev]}</div>
+      <div class="alert-body">
+        <div class="alert-title-row">
+          <div class="alert-title">${a.title}</div>
+          <div class="alert-sev">${a.sev === 'crit' ? 'Critical' : a.sev === 'warn' ? 'Warning' : 'Info'}</div>
+        </div>
+        <div class="alert-meta">${a.meta} &middot; ${a.time}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* ===================== RENDER: MAINTENANCE ===================== */
+function renderMaintenance() {
+  const panel = document.getElementById("maintPanel");
+  panel.innerHTML = maintenance.map(m => `
+    <div class="maint-item">
+      <div class="maint-top">
+        <div class="maint-name">${m.name}</div>
+        <div class="maint-due">${m.due}</div>
+      </div>
+      <div class="maint-bar-track"><div class="maint-bar-fill" style="width:${m.pct}%"></div></div>
+      <div class="maint-pct">${m.pct}% complete</div>
+    </div>
+  `).join("");
+}
+
+/* ===================== CLOCK ===================== */
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clockTime").textContent = now.toLocaleTimeString('en-US', { hour12: false });
+  document.getElementById("clockDate").textContent = now.toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+/* ===================== NAV EKG LINE ===================== */
+function animateEkg() {
+  const poly = document.getElementById("ekgLine");
+  if (!poly) return;
+  let offset = 0;
+  function buildPoints() {
+    let pts = [];
+    for (let x = 0; x <= 380; x += 4) {
+      let y = 11;
+      const phase = (x + offset) % 80;
+      if (phase < 6) y = 11 - phase * 1.2;
+      else if (phase < 12) y = 11 - (12 - phase) * 1.2;
+      else if (phase < 16) y = 11 + (phase - 12) * 2.2;
+      else if (phase < 20) y = 11 + (20 - phase) * 2.2;
+      pts.push(`${x},${y.toFixed(1)}`);
+    }
+    return pts.join(" ");
+  }
+  setInterval(() => {
+    offset = (offset + 3) % 80;
+    poly.setAttribute("points", buildPoints());
+  }, 60);
+}
+
+/* ===================== CHAT ===================== */
+const chatArea = document.getElementById("chatArea");
+const chatInput = document.getElementById("chatInput");
+const sendBtn = document.getElementById("sendBtn");
+const micBtn = document.getElementById("micBtn");
+
+function addMessage(role, text, animate = false) {
+  const wrap = document.createElement("div");
+  wrap.className = `msg ${role}`;
+  wrap.innerHTML = `
+    <div class="msg-avatar">${role === 'user' ? 'YOU' : 'AI'}</div>
+    <div class="bubble">${animate ? '<span class="typing-dots"><span></span><span></span><span></span></span>' : text}</div>
+  `;
+  chatArea.appendChild(wrap);
+  chatArea.scrollTop = chatArea.scrollHeight;
+  return wrap;
+}
+
+// NOTE: this is your existing sendMessage()/Flask fetch logic — UNCHANGED, as requested.
+async function sendMessage() {
+  const text = chatInput.value.trim();
+
+  if (!text) return;
+
+  addMessage("user", text);
+
+  chatInput.value = "";
+
+  const typingMsg = addMessage("ai", "", true);
+
+  try {
+
+    const response = await fetch("http://127.0.0.1:5000/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: text
+      })
+    });
+
+    const data = await response.json();
+
+    typingMsg.querySelector(".bubble").textContent = data.reply;
+
+    // === PHASE 8 ADDITION: speak every AI reply automatically, whether the user typed
+    // or used the mic. This is the only new line inside sendMessage() itself — everything
+    // above it (Gemini/Firebase/knowledge-base call) is unchanged.
+    await speakReply(data.reply);
+
+  } catch (error) {
+
+    typingMsg.querySelector(".bubble").textContent =
+      "❌ Backend connection failed. Make sure backend.py is running.";
+
+    console.error(error);
+  }
+
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+sendBtn.addEventListener("click", sendMessage);
+chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendMessage(); });
+
+/* ===================== PHASE 8: VOICE PIPELINE (Deepgram STT + Cartesia TTS) =====================
+   The old browser SpeechRecognition implementation has been removed entirely, per your request
+   to stop relying on it. It's replaced with:
+     1. MediaRecorder captures a real audio clip from the mic.
+     2. The clip is POSTed to our own Flask backend at /stt, which forwards it to Deepgram and
+        returns a transcript. (Deepgram's key never touches the browser.)
+     3. The transcript is placed into chatInput and sendMessage() is called automatically —
+        exactly as before, so Gemini/Firebase/knowledge-base logic is untouched.
+     4. Whenever an AI reply bubble is filled in (whether the user typed or spoke), speakReply()
+        POSTs the reply text to /tts, which asks Cartesia for audio and returns it as base64.
+        That audio is played back automatically via a plain <audio> element.
+   All of this only touches the mic button, the status line in the AI panel, and sendMessage's
+   final two lines (see PHASE 8 comments below) — nothing else in the UI or layout changes.
+*/
+
+// Small helper to update the "Online · Awaiting voice link" status line under the AI title,
+// used to reflect Listening / Transcribing / Speaking / idle states.
+const aiSubEl = document.querySelector(".ai-sub");
+function setAiStatus(text) {
+  if (!aiSubEl) return;
+  aiSubEl.innerHTML = `<span class="dot"></span>${text}`;
+}
+
+/* ---------- Speech-To-Text: record mic audio, send to /stt (Deepgram) ---------- */
+
+let mediaRecorder = null;
+let audioChunks = [];
+let isRecording = false;
+let micStream = null;
+
+async function startRecording() {
+  // Permission errors (mic blocked, no device, insecure origin, etc.) land here.
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    console.error("Microphone permission error:", err);
+    addMessage("ai", "🎤 Microphone access was denied or unavailable. Check browser permissions and make sure this page is served over HTTPS or localhost.");
+    return;
+  }
+
+  audioChunks = [];
+
+  // Pick a mime type the browser actually supports; webm/opus is the common case in Chrome/Edge.
+  let mimeType = "audio/webm";
+  console.log("Supported webm:", MediaRecorder.isTypeSupported("audio/webm"));
+  console.log("Supported webm opus:", MediaRecorder.isTypeSupported("audio/webm;codecs=opus"));
+  console.log("Supported ogg opus:", MediaRecorder.isTypeSupported("audio/ogg;codecs=opus"));
+  if (typeof MediaRecorder.isTypeSupported === "function" && !MediaRecorder.isTypeSupported(mimeType)) {
+    mimeType = "audio/ogg";
+  }
+
+  try {
+    mediaRecorder = new MediaRecorder(micStream, { mimeType });
+  } catch (err) {
+    // Some browsers reject the options object entirely — fall back to defaults.
+    mediaRecorder = new MediaRecorder(micStream);
+  }
+
+  mediaRecorder.addEventListener("dataavailable", (e) => {
+    console.log("Chunk Size:", e.data.size);
+    console.log("Mime Type:", mediaRecorder.mimeType);
+
+    if (e.data.size > 0) {
+        audioChunks.push(e.data);
+    }
+});
+  mediaRecorder.addEventListener("stop", handleRecordingStop);
+
+  mediaRecorder.start();
+
+setTimeout(() => {
+    if (isRecording) stopRecording();
+}, 5000);
+  console.log("Supported webm:", MediaRecorder.isTypeSupported("audio/webm"));
+  console.log("Supported webm opus:", MediaRecorder.isTypeSupported("audio/webm;codecs=opus"));
+  console.log("Supported ogg opus:", MediaRecorder.isTypeSupported("audio/ogg;codecs=opus"));
+  isRecording = true;
+  micBtn.classList.add("listening"); // reuses your existing amber "listening" CSS
+  setAiStatus("Listening…");
+}
+
+function stopRecording() {
+  if (mediaRecorder && isRecording) {
+    mediaRecorder.stop(); // triggers handleRecordingStop via the "stop" event
+  }
+  isRecording = false;
+  micBtn.classList.remove("listening");
+}
+
+async function handleRecordingStop() {
+  if (micStream) {
+    micStream.getTracks().forEach(track => track.stop());
+}
+  setAiStatus("Transcribing…");
+
+  const usedMimeType = (mediaRecorder && mediaRecorder.mimeType) || "audio/webm";
+  const audioBlob = new Blob(audioChunks, { type: usedMimeType });
+  
+
+  // Guard against near-empty clips (e.g. an accidental tap) before spending an API call.
+  if (audioBlob.size < 800) {
+    setAiStatus("Online · Awaiting voice link");
+    addMessage("ai", "🎤 No audio was captured — press the mic and speak, then press it again to stop.");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("audio", audioBlob, "recording.webm");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/stt", {
+      method: "POST",
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error(`Server responded with status ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (data.error) {
+      addMessage("ai", `🎤 Speech-to-text error: ${data.error}`);
+      setAiStatus("Online · Awaiting voice link");
+      return;
+    }
+
+    const transcript = (data.transcript || "").trim();
+
+    if (!transcript) {
+      addMessage("ai", "🎤 I couldn't make out any speech in that clip — please try again.");
+      setAiStatus("Online · Awaiting voice link");
+      return;
+    }
+
+    chatInput.value = transcript;
+    setAiStatus("Online · Awaiting voice link");
+    sendMessage(); // reuses your existing, unmodified chat pipeline
+
+  } catch (err) {
+    console.error("STT request failed:", err);
+    addMessage("ai", "❌ Could not reach the speech-to-text service. Make sure backend.py is running on port 5000.");
+    setAiStatus("Online · Awaiting voice link");
+  }
+}
+
+micBtn.addEventListener("click", () => {
+  if (isRecording) {
+    stopRecording();
+  } else {
+    startRecording();
+  }
+});
+
+// Feature detection: if this browser can't record audio at all, disable the mic button
+// with a clear reason instead of leaving a dead button with no explanation.
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+  micBtn.disabled = true;
+  micBtn.title = "Voice input isn't supported in this browser";
+  micBtn.style.opacity = "0.4";
+}
+
+/* ---------- Text-To-Speech: send AI reply text to /tts (Cartesia), play the audio ---------- */
+
+let currentAudio = null;
+
+// Strips a leading "[Knowledge] ", "[Gemini] ", "[Knowledge Base] " tag (added by backend.py)
+// so FRIDAY doesn't literally say the word "bracket Gemini bracket" out loud.
+function extractSpeakableText(reply) {
+  return String(reply || "").replace(/^\[[^\]]+\]\s*/, "");
+}
+
+async function speakReply(replyText) {
+  const speakable = extractSpeakableText(replyText).trim();
+  if (!speakable) return;
+
+  setAiStatus("Speaking…");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: speakable })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Server responded with status ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (data.error) {
+      console.error("TTS error:", data.error);
+      setAiStatus("Online · Awaiting voice link");
+      return;
+    }
+
+    // Stop and discard any reply that's still playing before starting the new one.
+    if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio.src = "";
+    currentAudio.load();
+    currentAudio = null;
+}
+    const audioSrc = `data:audio/mp3;base64,${data.audio}`;
+    currentAudio = new Audio(audioSrc);
+    currentAudio.addEventListener("ended", () => setAiStatus("Online · Awaiting voice link"));
+    currentAudio.addEventListener("error", () => {
+      console.error("Audio playback failed");
+      setAiStatus("Online · Awaiting voice link");
+    });
+
+    await new Promise((resolve, reject) => {
+    currentAudio.oncanplaythrough = resolve;
+    currentAudio.onerror = reject;
+});
+
+await currentAudio.play();
+
+  } catch (err) {
+    console.error("TTS request failed:", err);
+    setAiStatus("Online · Awaiting voice link");
+  }
+}
+
+/* ===================== INIT ===================== */
+renderMachines();
+renderSensors();
+renderAlerts();
+renderMaintenance();
+updateClock();
+setInterval(updateClock, 1000);
+animateEkg();
+</script>
+
+</body>
+</html>
